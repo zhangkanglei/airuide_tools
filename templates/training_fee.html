@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>外出培训费用核算 - 艾瑞德在线工具</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: '微软雅黑', sans-serif; }
+        body { background-color: #f5f7fa; padding: 40px 20px; color: #333; }
+        .container { max-width: 860px; margin: 0 auto; }
+        .back { margin-bottom: 20px; color: #409eff; cursor: pointer; font-size: 14px; }
+        h1 { text-align: center; margin-bottom: 8px; font-size: 26px; }
+        .subtitle { text-align: center; color: #888; font-size: 13px; margin-bottom: 26px; }
+
+        .card { background: white; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); padding: 26px 30px; margin-bottom: 18px; }
+
+        .error { background: #fff1f0; border: 1px solid #ffccc7; color: #cf1322; padding: 12px 16px; border-radius: 8px; margin-bottom: 18px; font-size: 14px; }
+
+        .result-card { background: white; border-radius: 12px; box-shadow: 0 2px 16px rgba(64,158,255,0.14); padding: 26px 30px; margin-bottom: 20px; border-top: 4px solid #409eff; }
+        .result-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+        .result-head .label { font-size: 15px; color: #555; }
+        .total { font-size: 40px; font-weight: 700; color: #1a6fd4; letter-spacing: 1px; }
+        .total small { font-size: 15px; font-weight: 400; color: #666; margin-left: 4px; }
+        .result-meta { margin-top: 6px; color: #888; font-size: 13px; line-height: 1.7; }
+        .badges { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; }
+        .badge { background: #f0f7ff; color: #1a6fd4; border-radius: 20px; padding: 5px 14px; font-size: 13px; }
+
+        .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; }
+        .mini { background: #f8fafc; border: 1px solid #eef2f6; border-radius: 10px; padding: 14px 16px; }
+        .mini .name { font-size: 13px; color: #666; }
+        .mini .num { font-size: 22px; font-weight: 700; color: #333; margin-top: 4px; }
+        .mini .num small { font-size: 12px; font-weight: 400; color: #888; }
+        .mini .unit { font-size: 12px; color: #999; margin-top: 2px; }
+
+        h2.section { font-size: 16px; margin: 26px 0 14px; padding-left: 10px; border-left: 3px solid #409eff; color: #333; }
+
+        .steps { counter-reset: step; }
+        .step { position: relative; padding: 10px 0 10px 38px; border-bottom: 1px dashed #eef0f3; }
+        .step:last-child { border-bottom: none; }
+        .step::before { counter-increment: step; content: counter(step); position: absolute; left: 0; top: 11px; width: 24px; height: 24px; border-radius: 50%; background: #e8f2ff; color: #1a6fd4; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+        .step .t { font-size: 14px; font-weight: 600; color: #2c3e50; }
+        .step .d { font-size: 13.5px; color: #555; line-height: 1.85; margin-top: 3px; }
+
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { border: 1px solid #e8ecf0; padding: 8px 10px; text-align: center; vertical-align: middle; }
+        th { background: #f4f7fa; color: #444; font-weight: 600; }
+        td.left { text-align: left; }
+        tfoot td { background: #fbfcfe; font-weight: 600; }
+
+        .group-title { font-size: 14px; font-weight: 600; color: #444; margin: 22px 0 12px; }
+        .row3 { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+        .row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 16px; }
+        .field label { display: block; font-size: 13px; color: #666; margin-bottom: 6px; }
+        .field input[type="date"], .field input[type="number"], .field select {
+            width: 100%; padding: 9px 11px; border: 1px solid #dfe4ea; border-radius: 6px; font-size: 14px; background: #fff;
+        }
+        .field input:focus, .field select:focus { outline: none; border-color: #409eff; }
+
+        .mode-switch { display: flex; gap: 12px; margin-bottom: 20px; }
+        .mode-switch label { flex: 1; border: 1px solid #dfe4ea; border-radius: 8px; padding: 12px 14px; cursor: pointer; font-size: 14px; color: #555; background: #fbfcfe; line-height: 1.5; }
+        .mode-switch label span { display: block; font-size: 12px; color: #999; margin-top: 3px; }
+        .mode-switch input { margin-right: 8px; }
+        .mode-switch label.active { border-color: #409eff; background: #f0f7ff; color: #1a6fd4; }
+        .mode-switch label.active span { color: #7aa9dd; }
+
+        .cnt-input { width: 90px; text-align: center; }
+        .people-sum { margin-top: 12px; font-size: 13.5px; color: #666; }
+        .people-sum b { color: #1a6fd4; font-size: 16px; }
+
+        button.submit { width: 100%; padding: 14px; background: #409eff; color: white; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; margin-top: 22px; }
+        button.submit:hover { background: #337ecc; }
+        .checkline { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: #666; margin-bottom: 16px; }
+        .checkline input { width: 16px; height: 16px; }
+
+        .tip { margin-top: 18px; padding: 16px 18px; background: #f0f9ff; border-radius: 8px; color: #555; font-size: 13px; line-height: 1.9; }
+        .tip b { color: #333; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="back" onclick="window.location.href='/'">← 返回工具列表</div>
+    <h1>外出培训三项费用核算</h1>
+    <div class="subtitle">核算住宿费、餐费、市内交通费的可报销上限，并给出每一步的计算依据</div>
+
+    {% if error %}
+    <div class="error">{{ error }}</div>
+    {% endif %}
+
+    {% if result %}
+    <div class="result-card" id="result">
+        <div class="result-head">
+            <div>
+                <div class="label">三项费用可报销合计上限</div>
+                <div class="result-meta">{{ result.mode_label }}{% if result.mode == 'outstation' %} · {{ result.tier_label }}{% endif %}</div>
+            </div>
+            <div class="total">{{ result.total_limit }}<small>元</small></div>
+        </div>
+
+        <div class="badges">
+            <span class="badge">参训 {{ result.people_count }} 人</span>
+            {% if result.mode == 'outstation' %}
+            <span class="badge">行程 {{ result.days_text }} 天 / 住宿 {{ result.nights }} 晚</span>
+            <span class="badge">共 {{ result.rooms|length }} 间房</span>
+            {% else %}
+            <span class="badge">培训 {{ result.days_text }} 天</span>
+            <span class="badge">本地培训不涉及住宿</span>
+            {% endif %}
+        </div>
+
+        <div class="three">
+            <div class="mini">
+                <div class="name">住宿费上限</div>
+                <div class="num">{{ result.hotel_limit }}<small> 元</small></div>
+                <div class="unit">{% if result.mode == 'outstation' %}{{ result.nights }} 晚 × {{ result.rooms|length }} 间{% else %}本地培训无住宿{% endif %}</div>
+            </div>
+            <div class="mini">
+                <div class="name">餐费上限{% if result.merged %}（含市内交通）{% endif %}</div>
+                <div class="num">{{ result.meal_limit }}<small> 元</small></div>
+                <div class="unit">{% if result.merged %}{{ result.days_text }} 天 × 100 元/人{% else %}{{ result.days_text }} 天 × 每人餐标{% endif %}</div>
+            </div>
+            <div class="mini">
+                <div class="name">市内交通上限</div>
+                <div class="num">{{ result.transport_limit }}<small> 元</small></div>
+                <div class="unit">{% if result.merged %}已并入餐费列{% else %}{{ result.days_text }} 天 × 每人标准{% endif %}</div>
+            </div>
+        </div>
+
+        <h2 class="section">这个数是怎么算出来的</h2>
+        <div class="steps">
+            {% for s in result.steps %}
+            <div class="step">
+                <div class="t">{{ s.title }}</div>
+                <div class="d">{{ s.text }}</div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if result.rooms %}
+        <h2 class="section">房间明细（住宿费按间、按晚核算）</h2>
+        <table>
+            <thead>
+            <tr><th style="width:56px">房号</th><th>同住人</th><th>单价依据</th><th style="width:96px">单价(元/晚)</th><th style="width:60px">晚数</th><th style="width:96px">小计(元)</th></tr>
+            </thead>
+            <tbody>
+            {% for r in result.rooms %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ r.occupants|join('、') }}</td>
+                <td class="left">{{ r.basis }}</td>
+                <td>{{ r.unit_price }}</td>
+                <td>{{ r.nights }}</td>
+                <td>{{ r.subtotal }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+            <tfoot>
+            <tr><td colspan="5">住宿费上限合计</td><td>{{ result.hotel_limit }}</td></tr>
+            </tfoot>
+        </table>
+        {% endif %}
+
+        {% if result.detail_rows %}
+        <h2 class="section">每人费用明细（餐费、市内交通按人、按天核算）</h2>
+        <table>
+            <thead>
+            <tr><th>人员</th><th>性别</th><th>人员级别</th><th>餐标(元/天)</th><th>餐费小计</th><th>交通标准(元/天)</th><th>交通小计</th></tr>
+            </thead>
+            <tbody>
+            {% for d in result.detail_rows %}
+            <tr>
+                <td>{{ d.name }}</td>
+                <td>{{ d.gender }}</td>
+                <td>{{ d.level }}</td>
+                <td>{{ d.meal_unit }} × {{ result.days_text }}</td>
+                <td>{{ d.meal_subtotal }}</td>
+                <td>{{ d.transport_unit }} × {{ result.days_text }}</td>
+                <td>{{ d.transport_subtotal }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+            <tfoot>
+            <tr><td colspan="4">合计</td><td>{{ result.meal_limit }}</td><td>—</td><td>{{ result.transport_limit }}</td></tr>
+            </tfoot>
+        </table>
+        {% endif %}
+
+        <div class="tip" style="margin-top:20px">
+            <b>口径说明：</b>以上为三项费用的可报销上限，<b>标准内凭票实报实销，超出部分自费</b>。
+            培训费、资料费、往返大交通（火车/飞机）、景点门票不在本工具核算，仍按实报实销单独提交。
+            {% if result.mode == 'local' %}本地（郑州市区）培训不核算住宿，餐费与市内交通合并按 100 元/人/天计，半天即 0.5 天。{% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="card">
+        <form method="POST" id="feeForm">
+            <input type="hidden" name="mode" id="modeInput" value="{{ form.mode or 'outstation' }}">
+
+            <div class="mode-switch">
+                <label id="modeOut" class="{{ 'active' if (form.mode or 'outstation') == 'outstation' else '' }}">
+                    <input type="radio" name="modeRadio" value="outstation" {{ 'checked' if (form.mode or 'outstation') == 'outstation' else '' }}>外出培训
+                    <span>外地城市，含住宿、餐费、市内交通</span>
+                </label>
+                <label id="modeLocal" class="{{ 'active' if form.mode == 'local' else '' }}">
+                    <input type="radio" name="modeRadio" value="local" {{ 'checked' if form.mode == 'local' else '' }}>本地
+                    <span>郑州市区、当天往返，不分级别</span>
+                </label>
+            </div>
+
+            <div id="outFields" style="display:{{ 'none' if form.mode == 'local' else 'block' }}">
+                <div class="row3">
+                    <div class="field">
+                        <label>城市类别</label>
+                        <select name="city_tier">
+                            <option value="CITY_TIER_1" {{ 'selected' if (form.city_tier or 'CITY_TIER_1') == 'CITY_TIER_1' else '' }}>一类城市（京沪广深杭厦）</option>
+                            <option value="CITY_TIER_2" {{ 'selected' if form.city_tier == 'CITY_TIER_2' else '' }}>二类城市（一类以外）</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>出发日期</label>
+                        <input type="date" name="start_date" value="{{ form.start_date or '' }}">
+                    </div>
+                    <div class="field">
+                        <label>返程日期</label>
+                        <input type="date" name="end_date" value="{{ form.end_date or '' }}">
+                    </div>
+                </div>
+                <div class="checkline">
+                    <input type="checkbox" name="late_return" value="1" id="lateReturn" {{ 'checked' if form.late_return else '' }}>
+                    <label for="lateReturn" style="margin:0">返程票为 22:00 之后，或当日无返程车次（可多计 1 晚住宿）</label>
+                </div>
+
+                <div class="group-title">参训人员（按性别、级别填写人数，不用填姓名）</div>
+                <table id="groupTable">
+                    <thead>
+                    <tr><th style="width:110px">性别</th><th>人员级别</th><th style="width:130px">人数</th></tr>
+                    </thead>
+                    <tbody>
+                    {% for gender, gname in [('M', '男'), ('F', '女')] %}
+                    {% for level, lname in [('SCHOOL_TOP', '学校高层（董事长、校长）'), ('SCHOOL_MIDDLE', '学校中层及以上（含副校级）'), ('STAFF', '教职员工')] %}
+                    <tr>
+                        {% if loop.first %}<td rowspan="3">{{ gname }}</td>{% endif %}
+                        <td class="left" style="padding-left:16px">{{ lname }}</td>
+                        <td><input class="cnt-input" type="number" min="0" step="1" name="cnt_{{ gender }}_{{ level }}" value="{{ form.counts.get(gender + '_' + level, 0) }}"></td>
+                    </tr>
+                    {% endfor %}
+                    {% endfor %}
+                    </tbody>
+                </table>
+                <div class="people-sum">参训合计：<b id="peopleSum">0</b> 人</div>
+            </div>
+
+            <div id="localFields" style="display:{{ 'block' if form.mode == 'local' else 'none' }}">
+                <div class="row">
+                    <div class="field">
+                        <label>参训人数</label>
+                        <input type="number" name="local_people" min="0" step="1" value="{{ form.get('local_people', 1) }}">
+                    </div>
+                    <div class="field">
+                        <label>培训天数（0.5 ~ 5 天，按半天递增）</label>
+                        <select name="days">
+                            <option value="0.5" {{ 'selected' if form.get('days') == '0.5' else '' }}>0.5 天（半天）</option>
+                            <option value="1" {{ 'selected' if form.get('days', '1') == '1' else '' }}>1 天</option>
+                            <option value="1.5" {{ 'selected' if form.get('days') == '1.5' else '' }}>1.5 天</option>
+                            <option value="2" {{ 'selected' if form.get('days') == '2' else '' }}>2 天</option>
+                            <option value="2.5" {{ 'selected' if form.get('days') == '2.5' else '' }}>2.5 天</option>
+                            <option value="3" {{ 'selected' if form.get('days') == '3' else '' }}>3 天</option>
+                            <option value="3.5" {{ 'selected' if form.get('days') == '3.5' else '' }}>3.5 天</option>
+                            <option value="4" {{ 'selected' if form.get('days') == '4' else '' }}>4 天</option>
+                            <option value="4.5" {{ 'selected' if form.get('days') == '4.5' else '' }}>4.5 天</option>
+                            <option value="5" {{ 'selected' if form.get('days') == '5' else '' }}>5 天</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="submit">核算费用并查看计算过程</button>
+        </form>
+
+        <div class="tip">
+            <b>核算范围：</b>住宿费、餐费、市内交通费三项上限；培训费、资料费、往返大交通、景点门票不在此核算。<br>
+            <b>城市口径：</b>一类城市仅北京、上海、广州、深圳、杭州、厦门；其余城市（含各省省会）选二类；本地指郑州市区。<br>
+            <b>分房规则：</b>学校高层每人独住一间；中层与员工同性别两人一间，房间单价取两人中较高标准；落单者单住且不收单房差。<br>
+            <b>提示：</b>小学与幼儿园教师一同外出的，请分开提交审批单、发票分开开具，本工具不做合并计算。
+        </div>
+    </div>
+</div>
+
+<script>
+var modeInput = document.getElementById('modeInput');
+var outFields = document.getElementById('outFields');
+var localFields = document.getElementById('localFields');
+
+function selectMode(mode) {
+    modeInput.value = mode;
+    document.getElementById('modeOut').classList.toggle('active', mode === 'outstation');
+    document.getElementById('modeLocal').classList.toggle('active', mode === 'local');
+    outFields.style.display = mode === 'local' ? 'none' : 'block';
+    localFields.style.display = mode === 'local' ? 'block' : 'none';
+}
+
+Array.prototype.forEach.call(document.querySelectorAll('input[name="modeRadio"]'), function (r) {
+    r.addEventListener('change', function () { selectMode(this.value); });
+});
+
+var sumNode = document.getElementById('peopleSum');
+
+function refreshSum() {
+    var total = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('.cnt-input'), function (i) {
+        total += parseInt(i.value || '0', 10);
+    });
+    sumNode.textContent = isNaN(total) ? 0 : total;
+}
+
+Array.prototype.forEach.call(document.querySelectorAll('.cnt-input'), function (i) {
+    i.addEventListener('input', refreshSum);
+});
+
+refreshSum();
+</script>
+</body>
+</html>

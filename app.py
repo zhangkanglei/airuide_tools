@@ -41,6 +41,12 @@ TOOLS = [
         "name": "生日名单导出",
         "desc": "根据学生/老师Excel生成指定月份的师生生日名单Word，幼儿园、小学、老师自动排序",
         "route": "/birthday_export"
+    },
+    {
+        "id": "training_fee",
+        "name": "外出培训费用核算",
+        "desc": "按城市类别、人员级别与行程天数核算住宿、餐费、市内交通三项报销上限，并给出逐步计算过程",
+        "route": "/training_fee"
     }
 ]
 
@@ -261,6 +267,65 @@ def birthday_export():
                 return f"处理出错了：{err_msg}", 500
 
     return render_template('birthday_export.html')
+
+from tools.training_fee import calculate_training_fee, TrainingFeeError
+
+
+@app.route('/training_fee', methods=['GET', 'POST'])
+def training_fee():
+    result = None
+    error = None
+    form = {'mode': 'outstation', 'city_tier': 'CITY_TIER_1', 'counts': {}}
+
+    if request.method == 'POST':
+        mode = request.form.get('mode', 'outstation')
+        if mode not in ('outstation', 'local'):
+            mode = 'outstation'
+
+        city_tier = request.form.get('city_tier', 'CITY_TIER_1')
+        if city_tier not in ('CITY_TIER_1', 'CITY_TIER_2'):
+            city_tier = 'CITY_TIER_1'
+
+        counts = {}
+        groups = []
+        for gender in ('M', 'F'):
+            for level in ('SCHOOL_TOP', 'SCHOOL_MIDDLE', 'STAFF'):
+                key = f'{gender}_{level}'
+                value = (request.form.get(f'cnt_{key}', '0') or '0').strip()
+                counts[key] = value
+                groups.append({'gender': gender, 'level': level, 'count': value})
+
+        form = {
+            'mode': mode,
+            'city_tier': city_tier,
+            'start_date': request.form.get('start_date', '').strip(),
+            'end_date': request.form.get('end_date', '').strip(),
+            'late_return': request.form.get('late_return') == '1',
+            'counts': counts,
+            'local_people': (request.form.get('local_people', '1') or '1').strip(),
+            'days': (request.form.get('days', '1') or '1').strip(),
+        }
+
+        try:
+            result = calculate_training_fee(
+                tier='LOCAL' if mode == 'local' else city_tier,
+                start_date=form['start_date'],
+                end_date=form['end_date'],
+                late_return=form['late_return'],
+                groups=groups,
+                local_people=form['local_people'],
+                days=form['days'],
+            )
+            if result['people_count'] == 0:
+                result = None
+                raise TrainingFeeError('请至少填写参训人数')
+        except TrainingFeeError as e:
+            error = str(e)
+        except Exception as e:
+            logging.error(f'培训费用核算出错: {e}', exc_info=True)
+            error = f'计算出错：{e}'
+
+    return render_template('training_fee.html', result=result, error=error, form=form)
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=False)  # 生产环境建议debug=False
