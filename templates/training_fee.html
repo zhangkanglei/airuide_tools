@@ -10,7 +10,7 @@
         .container { max-width: 860px; margin: 0 auto; }
         .back { margin-bottom: 20px; color: #409eff; cursor: pointer; font-size: 14px; }
         h1 { text-align: center; margin-bottom: 8px; font-size: 26px; }
-        .subtitle { text-align: center; color: #888; font-size: 13px; margin-bottom: 26px; }
+        .subtitle { max-width: 640px; margin: 0 auto 26px; color: #777; font-size: 13px; line-height: 1.95; }
 
         .card { background: white; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); padding: 26px 30px; margin-bottom: 18px; }
 
@@ -80,7 +80,11 @@
 <div class="container">
     <div class="back" onclick="window.location.href='/'">← 返回工具列表</div>
     <h1>外出培训三项费用核算</h1>
-    <div class="subtitle">核算住宿费、餐费、市内交通费的可报销上限，并给出每一步的计算依据</div>
+    <div class="subtitle">
+        <div>1. 培训费、资料费、往返大交通费（火车/飞机）实报实销；</div>
+        <div>2. 标准内一个景点门票，实报实销；</div>
+        <div>3. 仅核算餐饮费、打车费、住宿费的报销金额上限，超出部分自费。</div>
+    </div>
 
     {% if error %}
     <div class="error">{{ error }}</div>
@@ -186,7 +190,7 @@
 
         <div class="tip" style="margin-top:20px">
             <b>口径说明：</b>以上为三项费用的可报销上限，<b>标准内凭票实报实销，超出部分自费</b>。
-            培训费、资料费、往返大交通（火车/飞机）、景点门票不在本工具核算，仍按实报实销单独提交。
+            培训费、资料费、往返大交通费（火车/飞机）、标准内一个景点门票按实报实销，不计入上述三项上限。
             {% if result.mode == 'local' %}本地（郑州市区）培训不核算住宿，餐费与市内交通合并按 100 元/人/天计，半天即 0.5 天。{% endif %}
         </div>
     </div>
@@ -278,7 +282,7 @@
         </form>
 
         <div class="tip">
-            <b>核算范围：</b>住宿费、餐费、市内交通费三项上限；培训费、资料费、往返大交通、景点门票不在此核算。<br>
+            <b>核算范围：</b>仅核算住宿费（住宿）、餐费、市内交通费（打车）三项上限；培训费、资料费、往返大交通费、标准内一个景点门票实报实销，不计入三项上限。<br>
             <b>城市口径：</b>一类城市仅北京、上海、广州、深圳、杭州、厦门；其余城市（含各省省会）选二类；本地指郑州市区。<br>
             <b>分房规则：</b>学校高层每人独住一间；中层与员工同性别两人一间，房间单价取两人中较高标准；落单者单住且不收单房差。<br>
             <b>提示：</b>小学与幼儿园教师一同外出的，请分开提交审批单、发票分开开具，本工具不做合并计算。
