@@ -52,12 +52,9 @@ TOOLS = [
 
 @app.route('/')
 def index():
+    # 搜索改为前端实时过滤，服务端始终返回全部工具，避免整页刷新导致输入框失焦
     search_key = request.args.get('search', '').strip()
-    filtered_tools = []
-    for tool in TOOLS:
-        if search_key == '' or search_key in tool['name'] or search_key in tool['desc']:
-            filtered_tools.append(tool)
-    return render_template('index.html', tools=filtered_tools, search_key=search_key)
+    return render_template('index.html', tools=TOOLS, search_key=search_key)
 
 # 考勤表转换（未改动，保持原样）
 from tools.attendance import process_attendance

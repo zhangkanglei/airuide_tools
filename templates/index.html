@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    艾瑞德在线工具
+    <title>艾瑞德在线工具</title>
     <style>
         * {
             margin: 0;
@@ -35,6 +35,10 @@
             font-size: 16px;
             background: white;
             box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .search-box input:focus {
+            outline: none;
+            border-color: #409eff;
         }
         .tool-card {
             background: white;
@@ -70,30 +74,55 @@
     <h1>艾瑞德在线工具</h1>
 
     <div class="search-box">
-        <input type="text" id="searchInput" placeholder="搜索工具..." value="{{ search_key }}">
+        <input type="text" id="searchInput" placeholder="搜索工具..." autocomplete="off" value="{{ search_key }}">
     </div>
 
     <div id="toolList">
-        {% if tools|length == 0 %}
-        <div class="empty">没有找到匹配的工具</div>
-        {% else %}
         {% for tool in tools %}
-        <div class="tool-card" onclick="window.location.href='{{ tool.route }}'">
+        <div class="tool-card" data-key="{{ tool.name }} {{ tool.desc }}" onclick="window.location.href='{{ tool.route }}'">
             <h3>{{ tool.name }}</h3>
             <p>{{ tool.desc }}</p>
         </div>
         {% endfor %}
-        {% endif %}
+        <div id="emptyTip" class="empty" style="display:none">没有找到匹配的工具</div>
     </div>
 </div>
 
 <script>
-    // 搜索功能，实时过滤
     const searchInput = document.getElementById('searchInput');
-    searchInput.addEventListener('input', function() {
-        const key = this.value.trim();
-        window.location.href = `/?search=${encodeURIComponent(key)}`;
-    });
+    const cards = Array.prototype.slice.call(document.querySelectorAll('.tool-card'));
+    const emptyTip = document.getElementById('emptyTip');
+
+    function applyFilter() {
+        const raw = searchInput.value.trim();
+        const key = raw.toLowerCase();
+        let visible = 0;
+        cards.forEach(function (card) {
+            const text = (card.getAttribute('data-key') || '').toLowerCase();
+            const match = key === '' || text.indexOf(key) !== -1;
+            card.style.display = match ? '' : 'none';
+            if (match) {
+                visible += 1;
+            }
+        });
+        emptyTip.style.display = visible === 0 ? 'block' : 'none';
+
+        // 同步地址栏参数，便于分享/刷新后保持，但不触发页面刷新，输入框不会失焦
+        try {
+            const url = new URL(window.location.href);
+            if (raw) {
+                url.searchParams.set('search', raw);
+            } else {
+                url.searchParams.delete('search');
+            }
+            window.history.replaceState({}, '', url.toString());
+        } catch (e) {
+            // 地址栏同步失败不影响过滤与焦点
+        }
+    }
+
+    searchInput.addEventListener('input', applyFilter);
+    applyFilter();
 </script>
 </body>
 </html>
